@@ -15,9 +15,14 @@ Builds - */
 *.dylib
 *.dll
 
-# OS generated files
+
+# macOS metadata
 .DS_Store
 .DS_Store?
+
+# Xojo IDE state (window positions etc. — not source)
+*.xojo_uistate
+
 ._*
 .Spotlight-V100
 .Trashes
