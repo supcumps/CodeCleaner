@@ -1314,6 +1314,23 @@ Protected Class ProjectAnalyzer
 		      End If
 		    End If
 		    
+		    // Paren-less calls: Xojo allows calling functions/subs without parentheses,
+		    // e.g.  Var tool As String = ToolPath   or   Return ToolPath   or   Call DoThing
+		    If Not foundCall Then
+		      rx.SearchPattern = "(?:=|\breturn\b|\bcall\b|[+,(])\s*(?:\w+\.)?" + RegExEscape(methodName) + "\b"
+		      If rx.Search(cleanCode) <> Nil Then
+		        foundCall = True
+		      End If
+		    End If
+		    
+		    If Not foundCall Then
+		      // Standalone statement: the method name alone on a line
+		      rx.SearchPattern = "(?:^|[\r\n])[ \t]*(?:\w+\.)?" + RegExEscape(methodName) + "[ \t]*(?=[\r\n]|$)"
+		      If rx.Search(cleanCode) <> Nil Then
+		        foundCall = True
+		      End If
+		    End If
+		    
 		    If foundCall Then
 		      // Create relationship if not already exists
 		      Var alreadyLinked As Boolean = False
@@ -1746,6 +1763,19 @@ Protected Class ProjectAnalyzer
         If Not isCalled Then
           // No-argument method call written without parentheses, e.g. "If obj.IsResolved Then"
           rx.SearchPattern = "\." + escapedName + "\b"
+          isCalled = (rx.Search(cleanedText) <> Nil)
+        End If
+        
+        If Not isCalled Then
+          // Unqualified paren-less call, e.g. "Var tool As String = ToolPath",
+          // "Return ToolPath", "Call DoThing", or as an operand: "+ ToolPath"
+          rx.SearchPattern = "(?:=|\breturn\b|\bcall\b|[+,(])\s*" + escapedName + "\b"
+          isCalled = (rx.Search(cleanedText) <> Nil)
+        End If
+        
+        If Not isCalled Then
+          // Standalone statement: the method name alone on a line
+          rx.SearchPattern = "(?:^|[\r\n])[ \t]*" + escapedName + "[ \t]*(?=[\r\n]|$)"
           isCalled = (rx.Search(cleanedText) <> Nil)
         End If
         
